@@ -21,9 +21,11 @@ import { PROMPTS } from "./prompts.ts";
 import type {
   ErrorCode,
   GameState,
+  Level,
   Phase,
   Player,
   RevealOption,
+  Settings,
   TitleOption,
   Turn,
   View,
@@ -49,6 +51,7 @@ export function createGame(code: string, now: number): GameState {
     phaseStartedAt: now,
     deadline: null,
     rounds: 2,
+    level: "medium",
     round: 0,
     players: [],
     turns: [],
@@ -108,8 +111,10 @@ export function kick(g: GameState, byId: string, playerId: string, now: number):
   return g.players.length < before;
 }
 
-export function setRounds(g: GameState, byId: string, rounds: 1 | 2, now: number) {
-  if (g.phase === "lobby" && leadId(g, now) === byId) g.rounds = rounds;
+export function setSettings(g: GameState, byId: string, settings: Settings, now: number) {
+  if (g.phase !== "lobby" || leadId(g, now) !== byId) return;
+  g.rounds = settings.rounds;
+  g.level = settings.level;
 }
 
 // Playing
@@ -203,7 +208,7 @@ function advance(g: GameState, now: number, random: Random) {
       return;
     case "titling": {
       const turn = g.turns[g.turnIndex]!;
-      turn.options = buildOptions(turn, random);
+      turn.options = buildOptions(turn, g.level, random);
       enter(g, "voting", now, VOTING_MS);
       return;
     }
@@ -261,24 +266,24 @@ function endRound(g: GameState, now: number, random: Random) {
 }
 
 function dealPrompts(g: GameState, random: Random): string[] {
-  let fresh = PROMPTS.filter((p) => !g.usedPrompts.includes(p));
+  let fresh = PROMPTS[g.level].filter((p) => !g.usedPrompts.includes(p));
   if (fresh.length < g.players.length) {
     g.usedPrompts = [];
-    fresh = [...PROMPTS];
+    fresh = [...PROMPTS[g.level]];
   }
   const dealt = shuffle(fresh, random).slice(0, g.players.length);
   g.usedPrompts.push(...dealt);
   return dealt;
 }
 
-function buildOptions(turn: Turn, random: Random): TitleOption[] {
+function buildOptions(turn: Turn, level: Level, random: Random): TitleOption[] {
   const options: TitleOption[] = [{ id: "", text: turn.prompt, truth: true, authors: [] }];
   for (const [playerId, text] of Object.entries(turn.decoys)) {
     const same = options.find((o) => titleKey(o.text) === titleKey(text));
     if (same) same.authors.push(playerId);
     else options.push({ id: "", text, truth: false, authors: [playerId] });
   }
-  for (const text of shuffle(PROMPTS, random)) {
+  for (const text of shuffle(PROMPTS[level], random)) {
     if (options.length >= MIN_OPTIONS) break;
     if (options.some((o) => titleKey(o.text) === titleKey(text))) continue;
     options.push({ id: "", text, truth: false, authors: [] });
@@ -366,6 +371,7 @@ export function viewFor(g: GameState, now: number, playerId?: string): View {
     phaseStartedAt: g.phaseStartedAt,
     deadline: g.deadline,
     rounds: g.rounds,
+    level: g.level,
     round: g.round,
     players: g.players.map((p) => ({
       id: p.id,

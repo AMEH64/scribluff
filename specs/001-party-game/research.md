@@ -35,3 +35,9 @@
 
 - **Decision**: Hibernatable WebSockets, full view on every change, drawings sent separately.
 - **Rationale**: Views are small, so sending the whole view avoids patch bugs. Drawings can be large, so each one goes out once. Hibernation keeps an idle hosted room free of running charges.
+
+## Prompts that are easier to draw
+
+- **Decision**: Easy and medium prompts use a selection of words from Google's Quick, Draw! category list. Medium adds a short twist of our own.
+- **Rationale**: Those words were chosen for people to draw in 20 seconds, and the license (CC BY 4.0) allows reuse with credit. A plain word is easy to recognize, which leaves little room for a bluff, so medium is the default.
+- **Alternatives considered**: Pictionary-style lists on fan sites and in other repositories, which often don't say where their words came from.

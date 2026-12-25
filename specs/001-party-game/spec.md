@@ -97,7 +97,7 @@ game with their score and their unfinished drawing.
 - **FR-001**: Anyone MUST be able to create a room and get a four-letter code and a scannable link.
 - **FR-002**: Players MUST be able to join with only the code and a name of 1 to 12 characters.
 - **FR-003**: A room MUST hold 3 to 8 players, with unique names, and accept joins only in the lobby.
-- **FR-004**: The lead player (the longest-standing connected player) MUST be able to start the game, choose one or two rounds, remove players in the lobby, and start a new game.
+- **FR-004**: The lead player (the longest-standing connected player) MUST be able to start the game, choose one or two rounds and how hard the prompts are, remove players in the lobby, and start a new game.
 - **FR-005**: Each player MUST get a different prompt every round, with no repeats until the room has used them all.
 - **FR-006**: Players MUST be able to draw with two colours and two line widths, undo, and clear.
 - **FR-007**: Each phase MUST end when every active player is done or when its timer runs out, whichever is first.
@@ -108,6 +108,7 @@ game with their score and their unfinished drawing.
 - **FR-012**: The shared screen MUST show the phase, who is still working, and the time left, and MUST NOT need any input after the room is created.
 - **FR-013**: Rooms MUST be isolated from each other and survive a server restart.
 - **FR-014**: The lobby and drawing screens MUST tell first-time players that everyone draws a different prompt at once, and that the drawings are then guessed one at a time.
+- **FR-015**: Prompts MUST come in three levels: easy (a plain thing), medium (a plain thing with a twist, the default), and hard (an odd idea). The game's own fake titles MUST come from the same level.
 
 ### Key Entities
 

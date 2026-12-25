@@ -27,7 +27,9 @@ export class Room extends DurableObject {
 
   constructor(ctx: DurableObjectState, env: Cloudflare.Env) {
     super(ctx, env);
-    this.game = ctx.storage.kv.get<GameState>("game");
+    const saved = ctx.storage.kv.get<GameState>("game");
+    // Rooms saved before levels existed don't have one.
+    this.game = saved && { ...saved, level: saved.level ?? "medium" };
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
   }
 
@@ -123,7 +125,7 @@ export class Room extends DurableObject {
     const now = Date.now();
     switch (m.t) {
       case "settings":
-        return engine.setRounds(g, playerId, m.rounds, now);
+        return engine.setSettings(g, playerId, m, now);
       case "kick":
         if (engine.kick(g, playerId, m.playerId, now)) {
           for (const ws of this.socketsOf(m.playerId)) {

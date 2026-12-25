@@ -67,6 +67,8 @@ async function play() {
   await shot(0, "2-lobby");
 
   await phones[0].page.getByRole("radio", { name: "1" }).click();
+  await phones[0].page.getByRole("radio", { name: "easy" }).click();
+  await phones[0].page.getByText("Plain things, like").waitFor();
   await phones[0].page.getByRole("button", { name: "Start" }).click();
 
   for (const [i, { page }] of phones.entries()) {

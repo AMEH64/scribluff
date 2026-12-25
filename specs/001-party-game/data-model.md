@@ -11,6 +11,7 @@ drawings in a separate table because they are much larger and change on their ow
 | `phase` | See the transitions below |
 | `deadline` | When the phase ends, or null in `lobby` and `final` |
 | `rounds`, `round` | 1 or 2 rounds; `round` counts from 1 |
+| `level` | `easy`, `medium`, or `hard`; `medium` for a new room |
 | `players` | 0 to 8, in join order |
 | `turns` | This round's drawings, in the order they will be shown |
 | `turnIndex` | The drawing on show |
