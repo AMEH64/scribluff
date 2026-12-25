@@ -1,6 +1,6 @@
 import { type ReactNode, type SubmitEvent, useState } from "react";
 import { MAX_NAME, MIN_PLAYERS } from "../../game/constants.ts";
-import type { PlayerView, View } from "../../game/types.ts";
+import type { Level, PlayerView, View } from "../../game/types.ts";
 import { Countdown } from "../countdown.tsx";
 import { type RoomConnection, useRoom } from "../net.ts";
 import { byId, PlayerTag, points, ranked, winnerLine } from "../players.tsx";
@@ -103,11 +103,21 @@ function Task({ room, view, me }: { room: RoomConnection; view: View; me: Player
       return <Seats room={room} view={view} me={me} />;
     case "drawing":
       if (!view.you!.turnId) return <Rest title="Sit this one out" />;
-      if (me.done) return <Rest title="Lovely work" text="Waiting for the others to finish." />;
+      if (me.done) return (
+          <Rest
+            title="Lovely work"
+            text="When everyone has finished, you'll guess the drawings one at a time."
+          />
+        );
       return <Draw key={view.you!.turnId} room={room} view={view} me={me} />;
     case "titling":
       if (turnId && view.turn!.artistId === me.id) {
-        return <Rest title="Everyone is guessing yours" text="Keep a straight face." />;
+        return (
+          <Rest
+            title="This one is yours"
+            text="The others are making up fake titles for it. Keep a straight face."
+          />
+        );
       }
       if (me.done) return <Rest title={`“${view.you!.title}”`} text="Your bluff is in." />;
       return (
@@ -178,6 +188,16 @@ function Seats({ room, view, me }: { room: RoomConnection; view: View; me: Playe
   return (
     <div className="phone-lobby">
       <h1>{me.lead ? "You're running this one" : "You're in"}</h1>
+      {!me.lead && (
+        <>
+          <p>Waiting for {lead?.name} to start.</p>
+          <ol className="phone-rules">
+            <li>Everyone draws a different secret prompt at the same time.</li>
+            <li>The drawings come up one by one. You make up a fake title for each.</li>
+            <li>Spot the real title, and fool the others with yours.</li>
+          </ol>
+        </>
+      )}
       <ul className="phone-seats">
         {view.players.map((p) => (
           <li key={p.id}>
@@ -194,29 +214,56 @@ function Seats({ room, view, me }: { room: RoomConnection; view: View; me: Playe
           </li>
         ))}
       </ul>
-      {me.lead ? (
+      {me.lead && (
         <div className="phone-actions">
-          <fieldset className="choice">
-            <legend>Drawings each</legend>
-            {([1, 2] as const).map((n) => (
-              <label key={n}>
-                <input
-                  type="radio"
-                  name="rounds"
-                  checked={view.rounds === n}
-                  onChange={() => room.send({ t: "settings", rounds: n })}
-                />
-                <span>{n}</span>
-              </label>
-            ))}
-          </fieldset>
+          <Choice
+            legend="Prompts"
+            options={["easy", "medium", "hard"]}
+            value={view.level}
+            onChange={(level) => room.send({ t: "settings", rounds: view.rounds, level })}
+          />
+          <p className="choice-hint">{LEVEL_HINTS[view.level]}</p>
+          <Choice
+            legend="Drawings each"
+            options={[1, 2]}
+            value={view.rounds}
+            onChange={(rounds) => room.send({ t: "settings", rounds, level: view.level })}
+          />
           <button className="button" disabled={missing > 0} onClick={() => room.send({ t: "start" })}>
             {missing > 0 ? `Need ${missing} more` : "Start"}
           </button>
         </div>
-      ) : (
-        <p>Waiting for {lead?.name} to start.</p>
       )}
     </div>
+  );
+}
+
+const LEVEL_HINTS: Record<Level, string> = {
+  easy: "Plain things, like “a snowman”. Quick to draw, but harder to bluff about.",
+  medium: "Plain things with a twist, like “a penguin in a bathtub”.",
+  hard: "Odd ideas, like “the moon asking for a refund”.",
+};
+
+function Choice<T extends string | number>(props: {
+  legend: string;
+  options: T[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <fieldset className="choice">
+      <legend>{props.legend}</legend>
+      {props.options.map((option) => (
+        <label key={option}>
+          <input
+            type="radio"
+            name={props.legend}
+            checked={props.value === option}
+            onChange={() => props.onChange(option)}
+          />
+          <span>{option}</span>
+        </label>
+      ))}
+    </fieldset>
   );
 }

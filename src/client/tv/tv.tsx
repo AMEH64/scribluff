@@ -29,12 +29,17 @@ export function Tv({ code }: { code: string }) {
 }
 
 function Stage({ room, view }: { room: RoomConnection; view: View }) {
+  const artist = byId(view.players, view.turn?.artistId)?.name;
   switch (view.phase) {
     case "lobby":
       return <Lobby view={view} />;
     case "drawing":
       return (
-        <Frame view={view} room={room} title="Draw what your phone tells you">
+        <Frame view={view} room={room} title="Everyone draws at once">
+          <p className="tv-explain">
+            Your phone has a prompt only you can see. Next, the drawings come up here one at a
+            time, and everyone else makes up fake titles for them.
+          </p>
           <div className="hands" data-few={view.players.length <= 5 || undefined}>
             {view.players.map((p) => (
               <div key={p.id} className={p.done ? "hand is-done" : "hand"}>
@@ -50,7 +55,8 @@ function Stage({ room, view }: { room: RoomConnection; view: View }) {
         <Frame view={view} room={room} title="What on earth is this?">
           <Table room={room} view={view}>
             <p className="tv-prompt">
-              Write a fake title on your phone. Make it good enough to fool someone.
+              {artist} knows the real title. Everyone else, write a fake one on your phone that
+              could fool people.
             </p>
             <Waiting view={view} verb="writing" />
           </Table>

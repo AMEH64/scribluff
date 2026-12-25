@@ -38,6 +38,12 @@ tools run it on your laptop, and the same code can be deployed to the internet.
 | `test/`, `e2e/` | Rule and room tests, and a script that plays a whole game |
 | `specs/` | What we're building and how far along it is |
 
+## Credits
+
+The easy and medium prompts use words selected from the category list of Google's
+[Quick, Draw! dataset](https://github.com/googlecreativelab/quickdraw-dataset), made available by
+Google, Inc. under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The twists are ours.
+
 ## Work on it
 
 ```bash

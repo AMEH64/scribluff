@@ -17,7 +17,7 @@ The source of truth is `src/game/types.ts`. Unknown or malformed messages are ig
 |---------|----------------|
 | `{t:"join", name}` | Lobby |
 | `{t:"resume", token}` | Any time |
-| `{t:"settings", rounds}` | Lobby, lead player |
+| `{t:"settings", rounds, level}` | Lobby, lead player |
 | `{t:"kick", playerId}` | Lobby, lead player |
 | `{t:"start"}` | Lobby, lead player, three or more players |
 | `{t:"sketch", turnId, strokes, done}` | Drawing, own turn. `done:false` saves progress |

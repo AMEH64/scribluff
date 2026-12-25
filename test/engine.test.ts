@@ -315,11 +315,27 @@ describe("what devices are told", () => {
 });
 
 describe("prompts", () => {
-  it("are unique, tidy, and short enough to pass as a player's title", () => {
-    expect(new Set(PROMPTS.map(engine.titleKey)).size).toBe(PROMPTS.length);
-    for (const p of PROMPTS) {
+  const levels = ["easy", "medium", "hard"] as const;
+
+  it.each(levels)("at the %s level are unique, tidy, and fit a title", (level) => {
+    const deck = PROMPTS[level];
+    expect(deck.length).toBeGreaterThan(100);
+    expect(new Set(deck.map(engine.titleKey)).size).toBe(deck.length);
+    for (const p of deck) {
       expect(engine.tidyTitle(p)).toBe(p);
       expect(p.length).toBeLessThanOrEqual(MAX_TITLE);
     }
+  });
+
+  it.each(levels)("and the game's own fakes come from the %s level", (level) => {
+    seat("Ana", "Bo", "Cy");
+    engine.setSettings(g, "bo", { rounds: 1, level: "hard" }, now);
+    expect(g.level).toBe("medium");
+    engine.setSettings(g, "ana", { rounds: 1, level }, now);
+    begin();
+    drawAll();
+    runOutTimer();
+    expect(turn().options).toHaveLength(4);
+    for (const o of turn().options) expect(PROMPTS[level]).toContain(o.text);
   });
 });

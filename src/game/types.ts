@@ -1,5 +1,14 @@
 export type Phase = "lobby" | "drawing" | "titling" | "voting" | "reveal" | "scores" | "final";
 
+/** How hard the prompts are to draw. */
+export type Level = "easy" | "medium" | "hard";
+
+/** What the lead player chooses in the lobby. */
+export interface Settings {
+  rounds: 1 | 2;
+  level: Level;
+}
+
 /** One pen stroke. `p` is a flat list of x, y pairs from 0 to CANVAS. */
 export interface Stroke {
   c: 0 | 1;
@@ -38,12 +47,11 @@ export interface Turn {
   deltas: Record<string, number>;
 }
 
-export interface GameState {
+export interface GameState extends Settings {
   code: string;
   phase: Phase;
   phaseStartedAt: number;
   deadline: number | null;
-  rounds: 1 | 2;
   round: number;
   players: Player[];
   turns: Turn[];
@@ -85,13 +93,12 @@ export interface YouView {
   vote?: string;
 }
 
-export interface View {
+export interface View extends Settings {
   code: string;
   phase: Phase;
   now: number;
   phaseStartedAt: number;
   deadline: number | null;
-  rounds: 1 | 2;
   round: number;
   players: PlayerView[];
   you?: YouView;
@@ -107,7 +114,7 @@ export interface View {
 export type ClientMessage =
   | { t: "join"; name: string }
   | { t: "resume"; token: string }
-  | { t: "settings"; rounds: 1 | 2 }
+  | ({ t: "settings" } & Settings)
   | { t: "kick"; playerId: string }
   | { t: "start" }
   | { t: "sketch"; turnId: string; strokes: Stroke[]; done: boolean }

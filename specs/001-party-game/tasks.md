@@ -61,6 +61,8 @@ A task is ticked only when it works. `[P]` tasks can be done in parallel.
 
 - [x] T026 Play a whole game in real browsers in `e2e/play.mjs`
 - [x] T027 [P] Write `README.md`
+- [x] T034 Explain that everyone draws at once (FR-014, found by playing) in `src/client/tv/` and `src/client/phone/`
+- [x] T035 Add prompt levels per data-model.md `GameState.level` (FR-015, found by playing) in `src/game/prompts.ts` and `src/client/phone/phone.tsx`
 - [ ] T028 Play with real phones and a TV, and check SC-001, SC-004, and SC-005 in spec.md
 
 ## Later, each as its own spec

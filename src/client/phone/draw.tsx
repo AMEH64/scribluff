@@ -44,7 +44,10 @@ export function Draw({ room, view, me }: { room: RoomConnection; view: View; me:
   const colours = penColours(me.slot);
   return (
     <div className="draw">
-      <h1 className="draw-prompt">{view.you!.prompt}</h1>
+      <div>
+        <p className="draw-hint">Draw this. Only you can see it.</p>
+        <h1 className="draw-prompt">{view.you!.prompt}</h1>
+      </div>
       <div className="paper">
         <SketchPad strokes={strokes} slot={me.slot} pen={pen} onStroke={add} />
       </div>

@@ -33,6 +33,10 @@ export function Lobby({ view }: { view: View }) {
             <span key={i}>{letter}</span>
           ))}
         </p>
+        <p className="lobby-rules">
+          Everyone draws a secret prompt. Then, one drawing at a time, you make up fake titles and
+          try to spot the real one.
+        </p>
         <p className="lobby-status">
           {missing > 0 || !lead
             ? `Waiting for ${missing} more ${missing === 1 ? "player" : "players"}`

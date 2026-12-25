@@ -16,7 +16,10 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     case "resume":
       return typeof m.token === "string" ? { t: "resume", token: m.token } : null;
     case "settings":
-      return m.rounds === 1 || m.rounds === 2 ? { t: "settings", rounds: m.rounds } : null;
+      return (m.rounds === 1 || m.rounds === 2) &&
+        (m.level === "easy" || m.level === "medium" || m.level === "hard")
+        ? { t: "settings", rounds: m.rounds, level: m.level }
+        : null;
     case "kick":
       return typeof m.playerId === "string" ? { t: "kick", playerId: m.playerId } : null;
     case "start":

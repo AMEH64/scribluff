@@ -1,5 +1,81 @@
-/** Written for this game. Keep them lowercase, drawable, and a little wrong. */
-export const PROMPTS: readonly string[] = `
+import type { Level } from "./types.ts";
+
+// The animals and things below are a selection from the category list of Google's
+// Quick, Draw! dataset, https://github.com/googlecreativelab/quickdraw-dataset, made
+// available by Google, Inc. under the Creative Commons Attribution 4.0 International
+// license, https://creativecommons.org/licenses/by/4.0/. The twists and the hard prompts
+// were written for this game.
+
+const ANIMALS = words(`
+  ant, bat, bear, bee, bird, butterfly, camel, cat, cow, crab, crocodile, dog, dolphin, duck,
+  elephant, fish, flamingo, frog, giraffe, hedgehog, horse, kangaroo, lion, lobster, monkey,
+  mouse, octopus, owl, panda, parrot, penguin, pig, rabbit, raccoon, rhinoceros, shark, sheep,
+  snail, snake, spider, squirrel, swan, tiger, whale, zebra
+`);
+
+/** Things that look funny with a face, legs, or wings. */
+const THINGS = words(`
+  apple, banana, book, bus, cactus, cake, candle, carrot, castle, chair, clock,
+  cloud, cookie, cup, donut, flower, guitar, hamburger, house, hot dog, ice cream, key,
+  ladder, light bulb, lollipop, mailbox, mushroom, onion, peanut, pear, pencil, piano,
+  pineapple, pizza, potato, sandwich, shoe, snowman, sock, spoon, star, strawberry, sun,
+  teapot, toaster, tooth, tree, umbrella, watermelon
+`);
+
+const MORE_THINGS = words(`
+  airplane, alarm clock, ambulance, angel, backpack, barn, bathtub, bed, bicycle, birthday
+  cake, bowtie, bridge, broom, campfire, cannon, canoe, crown, diamond, dragon, envelope,
+  feather, fire hydrant, flying saucer, hammer, helicopter, hot air balloon, hourglass,
+  lighthouse, mermaid, microphone, moon, mountain, palm tree, parachute, police car, rainbow, roller
+  coaster, sailboat, scorpion, sea turtle, skateboard, skull, skyscraper, snowflake,
+  submarine, suitcase, sword, teddy bear, telephone, television, tent, toilet, toothbrush,
+  tornado, tractor, traffic light, train, trumpet, washing machine, wheel, windmill, wine
+  glass
+`);
+
+/** "_" stands for the word. Each twist should take a few seconds to add to a drawing. */
+const ANIMAL_TWISTS = lines(`
+_ wearing a top hat
+_ on a skateboard
+_ in the rain
+_ eating pizza
+_ holding a balloon
+_ in a bathtub
+_ wearing sunglasses
+_ in love
+_ on the moon
+_ playing the guitar
+_ with a moustache
+_ in bed
+_ up a tree
+_ wearing a crown
+_ on a birthday cake
+_ lifting weights
+_ in a hot air balloon
+_ driving a car
+_ wearing a scarf
+_ in a teacup
+`);
+
+const THING_TWISTS = lines(`
+sad _
+angry _
+_ with legs
+_ with wings
+_ wearing sunglasses
+_ in love
+_ asleep in bed
+_ on a skateboard
+_ with a moustache
+_ wearing a top hat
+_ on the moon
+_ with muscles
+_ on a beach
+_ wearing boots
+`);
+
+/** Keep these lowercase, drawable, and a little wrong. */
+const HARD = lines(`
 a ghost afraid of furniture
 the world's least helpful ladder
 a snail with road rage
@@ -140,6 +216,28 @@ a genie in a juice box
 a sumo wrestler on a swing
 a seagull's master plan
 a cyclops trying on glasses
-`
-  .trim()
-  .split("\n");
+`);
+
+export const PROMPTS: Record<Level, readonly string[]> = {
+  /** One plain thing, as in most drawing games. */
+  easy: [...ANIMALS, ...THINGS, ...MORE_THINGS].map(withArticle),
+  /** One plain thing with a twist, which leaves more room for a believable fake title. */
+  medium: [...twist(ANIMALS, ANIMAL_TWISTS), ...twist(THINGS, THING_TWISTS)],
+  hard: HARD,
+};
+
+function twist(nouns: string[], twists: string[]) {
+  return nouns.flatMap((noun) => twists.map((t) => withArticle(t.replace("_", noun))));
+}
+
+function withArticle(text: string) {
+  return `${/^[aeiou]/.test(text) ? "an" : "a"} ${text}`;
+}
+
+function words(list: string) {
+  return list.split(",").map((word) => word.trim().replace(/\s+/g, " "));
+}
+
+function lines(list: string) {
+  return list.trim().split("\n");
+}
