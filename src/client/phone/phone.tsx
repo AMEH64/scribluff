@@ -103,11 +103,21 @@ function Task({ room, view, me }: { room: RoomConnection; view: View; me: Player
       return <Seats room={room} view={view} me={me} />;
     case "drawing":
       if (!view.you!.turnId) return <Rest title="Sit this one out" />;
-      if (me.done) return <Rest title="Lovely work" text="Waiting for the others to finish." />;
+      if (me.done) return (
+          <Rest
+            title="Lovely work"
+            text="When everyone has finished, you'll guess the drawings one at a time."
+          />
+        );
       return <Draw key={view.you!.turnId} room={room} view={view} me={me} />;
     case "titling":
       if (turnId && view.turn!.artistId === me.id) {
-        return <Rest title="Everyone is guessing yours" text="Keep a straight face." />;
+        return (
+          <Rest
+            title="This one is yours"
+            text="The others are making up fake titles for it. Keep a straight face."
+          />
+        );
       }
       if (me.done) return <Rest title={`“${view.you!.title}”`} text="Your bluff is in." />;
       return (
@@ -178,6 +188,16 @@ function Seats({ room, view, me }: { room: RoomConnection; view: View; me: Playe
   return (
     <div className="phone-lobby">
       <h1>{me.lead ? "You're running this one" : "You're in"}</h1>
+      {!me.lead && (
+        <>
+          <p>Waiting for {lead?.name} to start.</p>
+          <ol className="phone-rules">
+            <li>Everyone draws a different secret prompt at the same time.</li>
+            <li>The drawings come up one by one. You make up a fake title for each.</li>
+            <li>Spot the real title, and fool the others with yours.</li>
+          </ol>
+        </>
+      )}
       <ul className="phone-seats">
         {view.players.map((p) => (
           <li key={p.id}>
@@ -194,7 +214,7 @@ function Seats({ room, view, me }: { room: RoomConnection; view: View; me: Playe
           </li>
         ))}
       </ul>
-      {me.lead ? (
+      {me.lead && (
         <div className="phone-actions">
           <fieldset className="choice">
             <legend>Drawings each</legend>
@@ -214,8 +234,6 @@ function Seats({ room, view, me }: { room: RoomConnection; view: View; me: Playe
             {missing > 0 ? `Need ${missing} more` : "Start"}
           </button>
         </div>
-      ) : (
-        <p>Waiting for {lead?.name} to start.</p>
       )}
     </div>
   );

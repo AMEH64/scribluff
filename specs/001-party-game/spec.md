@@ -107,6 +107,7 @@ game with their score and their unfinished drawing.
 - **FR-011**: A returning device MUST resume as the same player without re-entering anything.
 - **FR-012**: The shared screen MUST show the phase, who is still working, and the time left, and MUST NOT need any input after the room is created.
 - **FR-013**: Rooms MUST be isolated from each other and survive a server restart.
+- **FR-014**: The lobby and drawing screens MUST tell first-time players that everyone draws a different prompt at once, and that the drawings are then guessed one at a time.
 
 ### Key Entities
 
