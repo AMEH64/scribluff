@@ -1,0 +1,135 @@
+export type Phase = "lobby" | "drawing" | "titling" | "voting" | "reveal" | "scores" | "final";
+
+/** One pen stroke. `p` is a flat list of x, y pairs from 0 to CANVAS. */
+export interface Stroke {
+  c: 0 | 1;
+  w: 0 | 1;
+  p: number[];
+}
+
+export interface Player {
+  id: string;
+  /** Secret that identifies this player's device. Never put it in a view. */
+  token: string;
+  name: string;
+  slot: number;
+  score: number;
+  disconnectedAt: number | null;
+}
+
+export interface TitleOption {
+  id: string;
+  text: string;
+  truth: boolean;
+  /** Players who wrote this title. Empty for the real title and the game's own fakes. */
+  authors: string[];
+}
+
+export interface Turn {
+  id: string;
+  artistId: string;
+  prompt: string;
+  submitted: boolean;
+  inked: boolean;
+  decoys: Record<string, string>;
+  options: TitleOption[];
+  votes: Record<string, string>;
+  /** Points won on this turn, filled in when the reveal ends. */
+  deltas: Record<string, number>;
+}
+
+export interface GameState {
+  code: string;
+  phase: Phase;
+  phaseStartedAt: number;
+  deadline: number | null;
+  rounds: 1 | 2;
+  round: number;
+  players: Player[];
+  turns: Turn[];
+  turnIndex: number;
+  usedPrompts: string[];
+  touchedAt: number;
+}
+
+// What devices see
+
+export interface PlayerView {
+  id: string;
+  name: string;
+  slot: number;
+  score: number;
+  connected: boolean;
+  lead: boolean;
+  /** Finished with this phase, or has nothing to do in it. */
+  done: boolean;
+}
+
+export interface OptionView {
+  id: string;
+  text: string;
+}
+
+export interface RevealOption extends OptionView {
+  truth: boolean;
+  authors: string[];
+  voters: string[];
+}
+
+export interface YouView {
+  id: string;
+  prompt?: string;
+  turnId?: string;
+  title?: string;
+  ownOptionId?: string;
+  vote?: string;
+}
+
+export interface View {
+  code: string;
+  phase: Phase;
+  now: number;
+  phaseStartedAt: number;
+  deadline: number | null;
+  rounds: 1 | 2;
+  round: number;
+  players: PlayerView[];
+  you?: YouView;
+  turn?: { id: string; artistId: string; index: number; total: number };
+  options?: OptionView[];
+  /** Shared screens get this from the reveal on; phones only once scores are out. */
+  reveal?: RevealOption[];
+  deltas?: Record<string, number>;
+}
+
+// Messages
+
+export type ClientMessage =
+  | { t: "join"; name: string }
+  | { t: "resume"; token: string }
+  | { t: "settings"; rounds: 1 | 2 }
+  | { t: "kick"; playerId: string }
+  | { t: "start" }
+  | { t: "sketch"; turnId: string; strokes: Stroke[]; done: boolean }
+  | { t: "title"; turnId: string; text: string }
+  | { t: "vote"; turnId: string; optionId: string }
+  | { t: "again" };
+
+export type ErrorCode =
+  | "bad-name"
+  | "name-taken"
+  | "room-full"
+  | "in-progress"
+  | "too-close"
+  | "bad-title"
+  | "too-few-players";
+
+export type ServerMessage =
+  | { t: "welcome"; token: string; playerId: string }
+  | { t: "view"; view: View }
+  | { t: "drawing"; turnId: string; strokes: Stroke[] }
+  | { t: "error"; code: ErrorCode; message: string };
+
+export const CLOSE_REPLACED = 4000;
+export const CLOSE_REMOVED = 4001;
+export const CLOSE_NO_ROOM = 4004;
