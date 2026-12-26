@@ -66,6 +66,7 @@ A task is ticked only when it works. `[P]` tasks can be done in parallel.
 - [x] T036 Let players pick from nine colours and erase, per data-model.md `Drawing` (found by playing) in `src/client/phone/draw.tsx` and `src/client/sketch.tsx`
 - [x] T037 Score players who type the real title per data-model.md `Turn.spotted`, and say why points were won (found by playing) in `src/game/engine.ts` and `src/client/phone/phone.tsx`
 - [x] T038 Drop "a" and "an" from the start of prompts and titles (found by playing) in `src/game/prompts.ts` and `src/game/engine.ts`
+- [x] T039 Replace the combined medium prompts with ones written individually (found by playing) in `src/game/prompts.ts`
 - [ ] T028 Play with real phones and a TV, and check SC-001, SC-004, and SC-005 in spec.md
 
 ## Later, each as its own spec

@@ -265,7 +265,7 @@ function Seats({ room, view, me }: { room: RoomConnection; view: View; me: Playe
 
 const LEVEL_HINTS: Record<Level, string> = {
   easy: "Plain things, like “snowman”. Quick to draw, but harder to bluff about.",
-  medium: "Plain things with a twist, like “penguin in a bathtub”.",
+  medium: "Silly pictures, like “shark in a swimming pool”.",
   hard: "Odd ideas, like “the moon asking for a refund”.",
 };
 

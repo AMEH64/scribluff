@@ -348,6 +348,19 @@ describe("prompts", () => {
     }
   });
 
+  it("don't lean on the same idea", () => {
+    for (const level of ["medium", "hard"] as const) {
+      const uses = new Map<string, number>();
+      for (const p of PROMPTS[level]) {
+        for (const word of new Set(p.match(/[\p{L}']{4,}/gu))) {
+          if (word !== "with" && word !== "that") uses.set(word, (uses.get(word) ?? 0) + 1);
+        }
+      }
+      const most = Math.max(...uses.values());
+      expect(most / PROMPTS[level].length).toBeLessThan(0.04);
+    }
+  });
+
   it("never start with an article, and neither do fakes", () => {
     for (const p of levels.flatMap((l) => PROMPTS[l])) expect(p).not.toMatch(/^an? /);
     seat("Ana", "Bo", "Cy");

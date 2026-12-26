@@ -38,6 +38,6 @@
 
 ## Prompts that are easier to draw
 
-- **Decision**: Easy and medium prompts use a selection of words from Google's Quick, Draw! category list. Medium adds a short twist of our own.
-- **Rationale**: Those words were chosen for people to draw in 20 seconds, and the license (CC BY 4.0) allows reuse with credit. A plain word is easy to recognize, which leaves little room for a bluff, so medium is the default.
-- **Alternatives considered**: Pictionary-style lists on fan sites and in other repositories, which often don't say where their words came from.
+- **Decision**: Easy prompts are a selection of words from Google's Quick, Draw! category list. Medium and hard prompts are written one by one.
+- **Rationale**: The Quick, Draw! words were chosen for people to draw in 20 seconds, and the license (CC BY 4.0) allows reuse with credit. A plain word is easy to recognize, which leaves little room for a bluff, so medium is the default.
+- **Alternatives considered**: Pictionary-style lists on fan sites and in other repositories, which often don't say where their words came from. Combining Quick, Draw! words with a list of twists gave 1,500 medium prompts, but players saw the same few twists over and over.

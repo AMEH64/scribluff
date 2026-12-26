@@ -40,9 +40,9 @@ tools run it on your laptop, and the same code can be deployed to the internet.
 
 ## Credits
 
-The easy and medium prompts use words selected from the category list of Google's
+The easy prompts are words selected from the category list of Google's
 [Quick, Draw! dataset](https://github.com/googlecreativelab/quickdraw-dataset), made available by
-Google, Inc. under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The twists are ours.
+Google, Inc. under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Work on it
 

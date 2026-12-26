@@ -51,7 +51,7 @@ export function Draw({ room, view }: { room: RoomConnection; view: View }) {
       <div className="paper">
         <SketchPad strokes={strokes} pen={pen} onStroke={add} />
       </div>
-      <div className="palette" role="group" aria-label="Colour">
+      <div className="palette" role="group" aria-label="Color">
         {PALETTE.map(({ name, value }, c) => (
           <button
             key={name}
