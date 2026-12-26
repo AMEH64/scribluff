@@ -139,12 +139,33 @@ describe("a turn", () => {
     expect([g.phase, g.round]).toEqual(["drawing", 2]);
   });
 
-  it("refuses a title that matches the real one", () => {
+  it("scores a player who types the real title, and still lets them bluff", () => {
     drawAll();
-    const [p] = guessers();
+    const [p, q, r] = guessers().map((x) => x.id) as [string, string, string];
+    const artist = turn().artistId;
     const near = `  The ${turn().prompt.replace(/^(a|an|the) /, "").toUpperCase()}!! `;
-    expect(() => engine.submitTitle(g, p!.id, turn().id, near)).toThrow(/too close/);
+    engine.submitTitle(g, p, turn().id, near);
+    expect(() => engine.submitTitle(g, p, turn().id, near)).toThrow(/Make up a fake/);
     expect(turn().decoys).toEqual({});
+    expect(engine.viewFor(g, now, p).you!.spotted).toBe(turn().prompt);
+    for (const id of [undefined, q]) {
+      expect(JSON.stringify(engine.viewFor(g, now, id))).not.toContain(turn().prompt);
+    }
+    titleAll();
+    expect(g.phase).toBe("voting");
+    expect(engine.viewFor(g, now).players.find((x) => x.id === p)!.done).toBe(true);
+    engine.vote(g, q, turn().id, optionBy(p));
+    engine.vote(g, r, turn().id, optionBy(p));
+    tick();
+    expect(g.phase).toBe("reveal");
+    now = g.deadline!;
+    tick();
+    expect(turn().deltas).toEqual({ [p]: 1000 + 500 + 500, [artist]: 1000 });
+  });
+
+  it("matches titles despite spacing and plurals", () => {
+    expect(engine.titleKey("Hotdogs")).toBe(engine.titleKey("a hot dog"));
+    expect(engine.titleKey("mouse")).not.toBe(engine.titleKey("house"));
   });
 
   it("gives every title the same style", () => {
@@ -325,6 +346,16 @@ describe("prompts", () => {
       expect(engine.tidyTitle(p)).toBe(p);
       expect(p.length).toBeLessThanOrEqual(MAX_TITLE);
     }
+  });
+
+  it("never start with an article, and neither do fakes", () => {
+    for (const p of levels.flatMap((l) => PROMPTS[l])) expect(p).not.toMatch(/^an? /);
+    seat("Ana", "Bo", "Cy");
+    begin();
+    drawAll();
+    const [p] = guessers();
+    engine.submitTitle(g, p!.id, turn().id, "An old boot");
+    expect(turn().decoys[p!.id]).toBe("old boot");
   });
 
   it.each(levels)("and the game's own fakes come from the %s level", (level) => {

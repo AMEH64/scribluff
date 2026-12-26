@@ -9,9 +9,10 @@ export interface Settings {
   level: Level;
 }
 
-/** One pen stroke. `p` is a flat list of x, y pairs from 0 to CANVAS. */
+/** One stroke. `p` is a flat list of x, y pairs from 0 to CANVAS. */
 export interface Stroke {
-  c: 0 | 1;
+  /** A place in PALETTE, or ERASER. */
+  c: number;
   w: 0 | 1;
   p: number[];
 }
@@ -41,6 +42,8 @@ export interface Turn {
   submitted: boolean;
   inked: boolean;
   decoys: Record<string, string>;
+  /** Players who typed the real title instead of a fake. Their vote is cast for them. */
+  spotted: string[];
   options: TitleOption[];
   votes: Record<string, string>;
   /** Points won on this turn, filled in when the reveal ends. */
@@ -89,6 +92,8 @@ export interface YouView {
   prompt?: string;
   turnId?: string;
   title?: string;
+  /** The real title, once this player has typed it. */
+  spotted?: string;
   ownOptionId?: string;
   vote?: string;
 }
@@ -127,7 +132,6 @@ export type ErrorCode =
   | "name-taken"
   | "room-full"
   | "in-progress"
-  | "too-close"
   | "bad-title"
   | "too-few-players";
 

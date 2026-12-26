@@ -1,28 +1,31 @@
 import { type PointerEvent, useEffect, useRef } from "react";
-import { CANVAS } from "../game/constants.ts";
+import { CANVAS, ERASER, PALETTE } from "../game/constants.ts";
 import type { Stroke } from "../game/types.ts";
-import { COLOURS } from "./players.tsx";
 
-const INK = "#1b1b24";
 const WIDTHS = [11, 34] as const;
+const ERASER_WIDTHS = [40, 90] as const;
 /** Skips points closer than this, which keeps drawings small without visible loss. */
 const MIN_STEP = 4;
 
-export function penColours(slot: number): [string, string] {
-  return [INK, COLOURS[slot]!];
+/** What the drawing tools are set to. */
+export interface Pen {
+  c: number;
+  w: 0 | 1;
 }
 
-function paint(canvas: HTMLCanvasElement, strokes: Stroke[], slot: number) {
+function paint(canvas: HTMLCanvasElement, strokes: Stroke[]) {
   const size = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2)) || CANVAS;
   if (canvas.width !== size) canvas.width = canvas.height = size;
   const g = canvas.getContext("2d")!;
   g.setTransform(size / CANVAS, 0, 0, size / CANVAS, 0, 0);
+  g.globalCompositeOperation = "source-over";
   g.clearRect(0, 0, CANVAS, CANVAS);
   g.lineCap = g.lineJoin = "round";
-  const colours = penColours(slot);
   for (const { c, w, p } of strokes) {
-    g.strokeStyle = colours[c];
-    g.lineWidth = WIDTHS[w];
+    const erasing = c === ERASER;
+    g.globalCompositeOperation = erasing ? "destination-out" : "source-over";
+    g.strokeStyle = erasing ? "#000" : PALETTE[c]!.value;
+    g.lineWidth = (erasing ? ERASER_WIDTHS : WIDTHS)[w];
     g.beginPath();
     g.moveTo(p[0]!, p[1]!);
     if (p.length === 2) g.lineTo(p[0]!, p[1]!);
@@ -35,31 +38,30 @@ function paint(canvas: HTMLCanvasElement, strokes: Stroke[], slot: number) {
   }
 }
 
-function usePainted(strokes: Stroke[], slot: number) {
+function usePainted(strokes: Stroke[]) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current!;
-    const draw = () => paint(canvas, strokes, slot);
+    const draw = () => paint(canvas, strokes);
     draw();
     const observer = new ResizeObserver(draw);
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, [strokes, slot]);
+  }, [strokes]);
   return ref;
 }
 
-export function Sketch({ strokes, slot }: { strokes: Stroke[]; slot: number }) {
-  return <canvas ref={usePainted(strokes, slot)} className="sketch" role="img" aria-label="The drawing" />;
+export function Sketch({ strokes }: { strokes: Stroke[] }) {
+  return <canvas ref={usePainted(strokes)} className="sketch" role="img" aria-label="The drawing" />;
 }
 
 export function SketchPad(props: {
   strokes: Stroke[];
-  slot: number;
-  pen: { c: 0 | 1; w: 0 | 1 };
+  pen: Pen;
   onStroke: (stroke: Stroke) => void;
 }) {
-  const { strokes, slot, pen, onStroke } = props;
-  const ref = usePainted(strokes, slot);
+  const { strokes, pen, onStroke } = props;
+  const ref = usePainted(strokes);
   const active = useRef<{ pointer: number; stroke: Stroke } | null>(null);
 
   function addPoint(event: { clientX: number; clientY: number }) {
@@ -78,14 +80,14 @@ export function SketchPad(props: {
     event.currentTarget.setPointerCapture(event.pointerId);
     active.current = { pointer: event.pointerId, stroke: { ...pen, p: [] } };
     addPoint(event);
-    paint(ref.current!, [...strokes, active.current.stroke], slot);
+    paint(ref.current!, [...strokes, active.current.stroke]);
   }
 
   function move(event: PointerEvent<HTMLCanvasElement>) {
     if (active.current?.pointer !== event.pointerId) return;
     const steps = event.nativeEvent.getCoalescedEvents?.() ?? [];
     for (const step of steps.length ? steps : [event]) addPoint(step);
-    paint(ref.current!, [...strokes, active.current.stroke], slot);
+    paint(ref.current!, [...strokes, active.current.stroke]);
   }
 
   function up(event: PointerEvent<HTMLCanvasElement>) {

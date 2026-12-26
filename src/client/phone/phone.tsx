@@ -74,7 +74,7 @@ function Join({ code, room }: { code: string; room: RoomConnection }) {
         aria-describedby="join-problem"
       />
       <button className="button" disabled={!room.online || !name.trim()}>
-        Sit down
+        Join
       </button>
       <p id="join-problem" className="problem" role="alert">
         {room.error}
@@ -109,7 +109,7 @@ function Task({ room, view, me }: { room: RoomConnection; view: View; me: Player
             text="When everyone has finished, you'll guess the drawings one at a time."
           />
         );
-      return <Draw key={view.you!.turnId} room={room} view={view} me={me} />;
+      return <Draw key={view.you!.turnId} room={room} view={view} />;
     case "titling":
       if (turnId && view.turn!.artistId === me.id) {
         return (
@@ -129,7 +129,10 @@ function Task({ room, view, me }: { room: RoomConnection; view: View; me: Player
       if (view.turn!.artistId === me.id) {
         return <Rest title="They're choosing now" text="Say nothing." />;
       }
-      if (me.done) return <Rest title="Locked in" text="Waiting for the other votes." />;
+      if (me.done) {
+        const text = "Waiting for the other votes.";
+        return <Rest title={view.you!.spotted ? "You already got it" : "Locked in"} text={text} />;
+      }
       return (
         <ChooseTitle room={room} view={view}>
           <Current room={room} view={view} />
@@ -139,7 +142,14 @@ function Task({ room, view, me }: { room: RoomConnection; view: View; me: Player
       return <Rest title="Look at the big screen" />;
     case "scores": {
       const won = view.deltas?.[me.id] ?? 0;
-      return <Rest title={won ? `+${points(won)}` : "Nothing this time"} text={place(view, me)} />;
+      return (
+        <Rest title={won ? `+${points(won)}` : "Nothing this time"}>
+          {reasons(view, me).map((reason) => (
+            <p key={reason}>{reason}</p>
+          ))}
+          <p>{place(view, me)}</p>
+        </Rest>
+      );
     }
     case "final": {
       const order = ranked(view.players);
@@ -157,17 +167,32 @@ function Task({ room, view, me }: { room: RoomConnection; view: View; me: Player
   }
 }
 
+/** Says where this turn's points came from. */
+function reasons(view: View, me: PlayerView): string[] {
+  const out: string[] = [];
+  const people = (n: number) => (n === 1 ? "1 person" : `${n} people`);
+  for (const o of view.reveal ?? []) {
+    if (o.truth && o.voters.includes(me.id)) out.push("You spotted the real title.");
+    if (o.truth && o.voters.length && view.turn?.artistId === me.id) {
+      out.push(`${people(o.voters.length)} understood your drawing.`);
+    }
+    if (o.authors.includes(me.id) && o.voters.length) {
+      out.push(`Your fake title fooled ${people(o.voters.length)}.`);
+    }
+  }
+  return out;
+}
+
 function place(view: View, me: PlayerView) {
   const position = view.players.filter((p) => p.score > me.score).length + 1;
   return `You're number ${position} of ${view.players.length} with ${points(me.score)} points.`;
 }
 
 function Current({ room, view }: { room: RoomConnection; view: View }) {
-  const artist = byId(view.players, view.turn?.artistId);
   if (room.drawing?.turnId !== view.turn?.id) return null;
   return (
     <div className="paper phone-paper">
-      <Sketch strokes={room.drawing!.strokes} slot={artist?.slot ?? 0} />
+      <Sketch strokes={room.drawing!.strokes} />
     </div>
   );
 }
@@ -239,8 +264,8 @@ function Seats({ room, view, me }: { room: RoomConnection; view: View; me: Playe
 }
 
 const LEVEL_HINTS: Record<Level, string> = {
-  easy: "Plain things, like “a snowman”. Quick to draw, but harder to bluff about.",
-  medium: "Plain things with a twist, like “a penguin in a bathtub”.",
+  easy: "Plain things, like “snowman”. Quick to draw, but harder to bluff about.",
+  medium: "Plain things with a twist, like “penguin in a bathtub”.",
   hard: "Odd ideas, like “the moon asking for a refund”.",
 };
 

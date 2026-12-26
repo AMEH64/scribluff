@@ -16,6 +16,11 @@ export function WriteTitle({ room, view, children }: Props) {
   latest.current = text;
   const turnId = view.turn!.id;
   const deadline = view.deadline!;
+  const spotted = view.you!.spotted;
+
+  useEffect(() => {
+    if (spotted) setText("");
+  }, [spotted]);
 
   // Half a bluff beats none, so send whatever is typed when time runs out.
   useEffect(() => {
@@ -38,7 +43,14 @@ export function WriteTitle({ room, view, children }: Props) {
   return (
     <form className="phone-task" onSubmit={submit}>
       {children}
-      <label htmlFor="title">Make up a title for this drawing</label>
+      {spotted && (
+        <p className="spotted" role="status">
+          You got it! It's “{spotted}”. Now make up a fake title to fool the others.
+        </p>
+      )}
+      <label htmlFor="title">
+        {spotted ? "Your fake title" : "Make up a title, or type the real one if you know it"}
+      </label>
       <input
         id="title"
         className="text-input is-hand"
@@ -57,7 +69,7 @@ export function WriteTitle({ room, view, children }: Props) {
         {room.error}
       </p>
       <button className="button" disabled={!room.online || !text.trim()}>
-        Send bluff
+        Submit
       </button>
     </form>
   );

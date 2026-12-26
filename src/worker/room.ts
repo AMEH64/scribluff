@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { IDLE_MS, MAX_DRAWING_CHARS } from "../game/constants.ts";
+import { ERASER, IDLE_MS, MAX_DRAWING_CHARS } from "../game/constants.ts";
 import * as engine from "../game/engine.ts";
 import { parseClientMessage } from "../game/messages.ts";
 import {
@@ -28,8 +28,12 @@ export class Room extends DurableObject {
   constructor(ctx: DurableObjectState, env: Cloudflare.Env) {
     super(ctx, env);
     const saved = ctx.storage.kv.get<GameState>("game");
-    // Rooms saved before levels existed don't have one.
-    this.game = saved && { ...saved, level: saved.level ?? "medium" };
+    // Fill in what older versions of the game didn't save.
+    this.game = saved && {
+      ...saved,
+      level: saved.level ?? "medium",
+      turns: saved.turns.map((t) => ({ ...t, spotted: t.spotted ?? [] })),
+    };
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
   }
 
@@ -145,7 +149,8 @@ export class Room extends DurableObject {
       case "sketch": {
         const drawing = JSON.stringify(m.strokes);
         if (drawing.length > MAX_DRAWING_CHARS) return;
-        if (engine.sketch(g, playerId, m.turnId, m.strokes.length > 0, m.done)) {
+        const inked = m.strokes.some((s) => s.c !== ERASER);
+        if (engine.sketch(g, playerId, m.turnId, inked, m.done)) {
           this.ctx.storage.kv.put(drawingKey(m.turnId), drawing);
           this.ctx.storage.kv.put("game", g);
         }

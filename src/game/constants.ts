@@ -8,6 +8,21 @@ export const MIN_OPTIONS = 4;
 export const CANVAS = 1000;
 export const MAX_DRAWING_CHARS = 120_000;
 
+/** Pen colours, all readable on white paper. Strokes store a place in this list. */
+export const PALETTE = [
+  { name: "Black", value: "#1b1b24" },
+  { name: "Red", value: "#e03131" },
+  { name: "Orange", value: "#f07a13" },
+  { name: "Yellow", value: "#f5c400" },
+  { name: "Green", value: "#2b8a1e" },
+  { name: "Blue", value: "#1c64d9" },
+  { name: "Purple", value: "#8138cf" },
+  { name: "Pink", value: "#f06bb0" },
+  { name: "Brown", value: "#8a5228" },
+] as const;
+/** The stroke colour that rubs out instead of drawing. */
+export const ERASER = PALETTE.length;
+
 export const POINTS_SPOTTED = 1000;
 export const POINTS_ARTIST = 1000;
 export const POINTS_BLUFF = 500;

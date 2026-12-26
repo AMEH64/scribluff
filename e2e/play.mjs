@@ -57,7 +57,7 @@ async function play() {
     }
     await page.getByLabel(/Your name/).fill(name);
     if (name === "Bo") await page.screenshot({ path: `${SHOTS}phone-1-join.png` });
-    await page.getByRole("button", { name: "Sit down" }).click();
+    await page.getByRole("button", { name: "Join" }).click();
     await page.getByRole("heading", { name: /You're/ }).waitFor();
     phones.push({ name, page });
   }
@@ -96,7 +96,7 @@ async function play() {
       const input = page.getByLabel(/Make up a title/);
       await input.fill(BLUFFS[turn][i]);
       if (turn === 0) await page.screenshot({ path: `${SHOTS}phone-4-title.png` });
-      await page.getByRole("button", { name: "Send bluff" }).click();
+      await page.getByRole("button", { name: "Submit" }).click();
       await page.getByText("Your bluff is in").or(page.getByText("Which title is real?")).waitFor();
       console.log(`turn ${turn + 1}: ${name} bluffed`);
     }
@@ -154,10 +154,13 @@ async function scribble(page, seed) {
   await stroke(circle(42, 33, 3));
   await stroke(circle(59, 33, 3));
   await stroke([[40, 47], [46, 52 - seed * 3], [54, 52 - seed * 3], [61, 47]]);
-  await page.getByLabel("Thick colour pen").click();
+  await page.getByRole("button", { name: "Thick" }).click();
+  await page.getByRole("button", { name: ["Red", "Blue", "Green", "Pink"][seed] }).click();
   await stroke([[50, 64], [50, 84], [36, 96]]);
   await stroke([[50, 84], [65, 96]]);
   await stroke([[24, 70 - seed * 4], [50, 72], [78, 62 + seed * 4]]);
+  await page.getByRole("button", { name: "Eraser" }).click();
+  await stroke([[70, 20], [80, 30]]);
 }
 
 function watch(page, who) {

@@ -25,7 +25,7 @@ and bluffers who fool others.
 
 1. **Given** a lobby with three players, **When** the lead player starts the game, **Then** each player privately receives a different prompt to draw.
 2. **Given** a drawing is on the shared screen, **When** a player other than the artist submits a fake title, **Then** it is mixed with the real title and shown in a random order without authors.
-3. **Given** a fake title that matches the real one, **When** it is submitted, **Then** the player is asked for a different title.
+3. **Given** a fake title that matches the real one, **When** it is submitted, **Then** the player earns the points for spotting it, and is asked for a fake title to fool the others.
 4. **Given** everyone has voted, **When** the reveal plays, **Then** each picked fake shows who it fooled and who wrote it, and the real title comes last.
 5. **Given** every drawing in every round has been shown, **When** the last scores finish, **Then** the winner is shown and the group can play again.
 
@@ -99,16 +99,16 @@ game with their score and their unfinished drawing.
 - **FR-003**: A room MUST hold 3 to 8 players, with unique names, and accept joins only in the lobby.
 - **FR-004**: The lead player (the longest-standing connected player) MUST be able to start the game, choose one or two rounds and how hard the prompts are, remove players in the lobby, and start a new game.
 - **FR-005**: Each player MUST get a different prompt every round, with no repeats until the room has used them all.
-- **FR-006**: Players MUST be able to draw with two colours and two line widths, undo, and clear.
+- **FR-006**: Players MUST be able to draw with nine colours and two line widths, erase, undo, and clear.
 - **FR-007**: Each phase MUST end when every active player is done or when its timer runs out, whichever is first.
 - **FR-008**: The real title, authors, and votes MUST NOT be sent to any device before the reveal.
 - **FR-009**: Players MUST NOT be able to vote for their own fake title, or on their own drawing.
-- **FR-010**: Scoring MUST be: 1,000 to a player who picks the real title, 1,000 to the artist for each such pick, and 500 to a fake title's author for each player it fools.
+- **FR-010**: Scoring MUST be: 1,000 to a player who picks the real title or types it instead of a fake one, 1,000 to the artist for each such pick, and 500 to a fake title's author for each player it fools.
 - **FR-011**: A returning device MUST resume as the same player without re-entering anything.
 - **FR-012**: The shared screen MUST show the phase, who is still working, and the time left, and MUST NOT need any input after the room is created.
 - **FR-013**: Rooms MUST be isolated from each other and survive a server restart.
 - **FR-014**: The lobby and drawing screens MUST tell first-time players that everyone draws a different prompt at once, and that the drawings are then guessed one at a time.
-- **FR-015**: Prompts MUST come in three levels: easy (a plain thing), medium (a plain thing with a twist, the default), and hard (an odd idea). The game's own fake titles MUST come from the same level.
+- **FR-015**: Prompts MUST come in three levels: easy (a plain thing), medium (a plain thing with a twist, the default), and hard (an odd idea). The game's own fake titles MUST come from the same level. No prompt or fake title starts with "a" or "an".
 
 ### Key Entities
 

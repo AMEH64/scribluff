@@ -1,4 +1,4 @@
-import { CANVAS } from "./constants.ts";
+import { CANVAS, ERASER } from "./constants.ts";
 import type { ClientMessage, Stroke } from "./types.ts";
 
 /** Checks a message from a phone. Returns null for anything that doesn't fit the contract. */
@@ -58,7 +58,9 @@ function isObject(v: unknown): v is Record<string, unknown> {
 function isStroke(v: unknown): v is Stroke {
   return (
     isObject(v) &&
-    (v.c === 0 || v.c === 1) &&
+    Number.isInteger(v.c) &&
+    (v.c as number) >= 0 &&
+    (v.c as number) <= ERASER &&
     (v.w === 0 || v.w === 1) &&
     Array.isArray(v.p) &&
     v.p.length >= 2 &&

@@ -74,164 +74,160 @@ _ on a beach
 _ wearing boots
 `);
 
-/** Keep these lowercase, drawable, and a little wrong. */
+/** Keep these lowercase, drawable, a little wrong, and without a leading "a" or "an". */
 const HARD = lines(`
-a ghost afraid of furniture
+ghost afraid of furniture
 the world's least helpful ladder
-a snail with road rage
+snail with road rage
 soup that fights back
 grandma's secret submarine
-a very formal picnic
-a horse on a trampoline
+very formal picnic
+horse on a trampoline
 the moon asking for a refund
-a cactus that needs a hug
-an octopus tying its shoes
-a penguin at the tanning salon
+cactus that needs a hug
+octopus tying its shoes
+penguin at the tanning salon
 one sock's lonely journey
-a haunted sandwich
-a vampire at the dentist
-a wizard stuck in traffic
+haunted sandwich
+vampire at the dentist
+wizard stuck in traffic
 spaghetti for hair
-a bear in a job interview
+bear in a job interview
 the last slice of pizza
-a dragon with a cold
-a pigeon running for mayor
-an owl who sleeps at night
-a very small king
-a shark on dry land
-a robot's first love letter
-a chicken crossing the galaxy
-a snowman's summer holiday
+dragon with a cold
+pigeon running for mayor
+owl who sleeps at night
+very small king
+shark on dry land
+robot's first love letter
+chicken crossing the galaxy
+snowman's summer holiday
 the couch that ate dad
-a mermaid at the car wash
+mermaid at the car wash
 too many elbows
-a pirate with two eyepatches
-a bee with stage fright
+pirate with two eyepatches
+bee with stage fright
 the world's worst parachute
-a cat doing taxes
-an egg having second thoughts
-a giraffe in a small car
-a monster under a bunk bed
+cat doing taxes
+egg having second thoughts
+giraffe in a small car
+monster under a bunk bed
 the loudest library
-a banana slipping on a person
-a yoga class for spiders
-a knight allergic to horses
-an escalator to nowhere
-a dog walking a human
-a volcano with hiccups
-a skeleton at the gym
-a cloud in a bad mood
+banana slipping on a person
+yoga class for spiders
+knight allergic to horses
+escalator to nowhere
+dog walking a human
+volcano with hiccups
+skeleton at the gym
+cloud in a bad mood
 the tooth fairy's day off
-a goldfish with big plans
-an angry birthday cake
-a mosquito's family portrait
-a cow jumping to conclusions
-a suspicious vegetable
-a barbecue in space
-a ninja who is terrible at hiding
+goldfish with big plans
+angry birthday cake
+mosquito's family portrait
+cow jumping to conclusions
+suspicious vegetable
+barbecue in space
+ninja who is terrible at hiding
 the inside of a snore
-a turtle winning a race
-a lighthouse afraid of the dark
-an alien ordering coffee
-a crab giving a massage
-a cowboy riding a vacuum cleaner
+turtle winning a race
+lighthouse afraid of the dark
+alien ordering coffee
+crab giving a massage
+cowboy riding a vacuum cleaner
 the world's longest cat
-a toaster with a grudge
-a bird that hates heights
-a dinosaur trying to use a phone
+toaster with a grudge
+bird that hates heights
+dinosaur trying to use a phone
 two trees holding hands
-a burglar who only steals left shoes
-a fish teaching swimming lessons
-a unicorn's day job
-an umbrella in love
-a zombie on a diet
-a mime trapped in a real box
-a clown at a funeral
-a frog with a trombone
+burglar who only steals left shoes
+fish teaching swimming lessons
+unicorn's day job
+umbrella in love
+zombie on a diet
+mime trapped in a real box
+clown at a funeral
+frog with a trombone
 the world's heaviest feather
-a sheep counting people
-an extremely tall sandwich
-a baby running a bank
-a tiny elephant in a big hat
+sheep counting people
+extremely tall sandwich
+baby running a bank
+tiny elephant in a big hat
 the monster's lost teddy bear
-a spider's housewarming party
-a hot dog's worst nightmare
-an astronaut who forgot his trousers
-a squirrel guarding a bank vault
-a pineapple in disguise
-a witch's broken broom
-a snake wearing a turtleneck
-a caterpillar buying shoes
-a flying pig's first flight
-a mountain with a runny nose
-a superhero stuck in a door
-a beaver building a skyscraper
-a duck with a dark secret
-an orchestra of frogs
-a chef afraid of onions
-a hedgehog in a balloon shop
-a camel at the beach
-a mummy running out of toilet paper
-an uncomfortable throne
-a scarecrow making friends
-a waiter carrying too much
-a kangaroo with a full pocket
-a sleepwalking statue
-a haircut gone wrong
-a whale in a bathtub
-an ant lifting a car
-a magician's disappointed rabbit
-a lion with a perm
-a square wheel
-a piano falling up
-a raccoon's fancy dinner
+spider's housewarming party
+hot dog's worst nightmare
+astronaut who forgot his trousers
+squirrel guarding a bank vault
+pineapple in disguise
+witch's broken broom
+snake wearing a turtleneck
+caterpillar buying shoes
+flying pig's first flight
+mountain with a runny nose
+superhero stuck in a door
+beaver building a skyscraper
+duck with a dark secret
+orchestra of frogs
+chef afraid of onions
+hedgehog in a balloon shop
+camel at the beach
+mummy running out of toilet paper
+uncomfortable throne
+scarecrow making friends
+waiter carrying too much
+kangaroo with a full pocket
+sleepwalking statue
+haircut gone wrong
+whale in a bathtub
+ant lifting a car
+magician's disappointed rabbit
+lion with a perm
+square wheel
+piano falling up
+raccoon's fancy dinner
 the wrong end of a unicorn
-a very slow rocket
-an avocado in a midlife crisis
-a flamingo with one long leg
-a potato's glamorous life
-a mouse with a pet cat
-an iceberg on fire
-a walrus at a wedding
-a bank robbery by geese
-a troll selling lemonade
-a hamster power station
-a sword made of cheese
-a nervous firework
-a panda painting its house
-a worm at a crossroads
+very slow rocket
+avocado in a midlife crisis
+flamingo with one long leg
+potato's glamorous life
+mouse with a pet cat
+iceberg on fire
+walrus at a wedding
+bank robbery by geese
+troll selling lemonade
+hamster power station
+sword made of cheese
+nervous firework
+panda painting its house
+worm at a crossroads
 someone else's birthday
-a door that opens onto the sea
-a sloth winning an argument
-a crocodile brushing its teeth
-a traffic jam of shopping trolleys
-a moose on a motorbike
+door that opens onto the sea
+sloth winning an argument
+crocodile brushing its teeth
+traffic jam of shopping trolleys
+moose on a motorbike
 the queen of the bins
-a parrot that knows too much
-a melting clown
-a goat eating the evidence
-a tornado full of cows
-a fortune teller who is always wrong
-a genie in a juice box
-a sumo wrestler on a swing
-a seagull's master plan
-a cyclops trying on glasses
+parrot that knows too much
+melting clown
+goat eating the evidence
+tornado full of cows
+fortune teller who is always wrong
+genie in a juice box
+sumo wrestler on a swing
+seagull's master plan
+cyclops trying on glasses
 `);
 
 export const PROMPTS: Record<Level, readonly string[]> = {
   /** One plain thing, as in most drawing games. */
-  easy: [...ANIMALS, ...THINGS, ...MORE_THINGS].map(withArticle),
+  easy: [...ANIMALS, ...THINGS, ...MORE_THINGS],
   /** One plain thing with a twist, which leaves more room for a believable fake title. */
   medium: [...twist(ANIMALS, ANIMAL_TWISTS), ...twist(THINGS, THING_TWISTS)],
   hard: HARD,
 };
 
 function twist(nouns: string[], twists: string[]) {
-  return nouns.flatMap((noun) => twists.map((t) => withArticle(t.replace("_", noun))));
-}
-
-function withArticle(text: string) {
-  return `${/^[aeiou]/.test(text) ? "an" : "a"} ${text}`;
+  return nouns.flatMap((noun) => twists.map((t) => t.replace("_", noun)));
 }
 
 function words(list: string) {
