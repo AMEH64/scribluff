@@ -108,7 +108,7 @@ game with their score and their unfinished drawing.
 - **FR-012**: The shared screen MUST show the phase, who is still working, and the time left, and MUST NOT need any input after the room is created.
 - **FR-013**: Rooms MUST be isolated from each other and survive a server restart.
 - **FR-014**: The lobby and drawing screens MUST tell first-time players that everyone draws a different prompt at once, and that the drawings are then guessed one at a time.
-- **FR-015**: Prompts MUST come in three levels: easy (a plain thing), medium (a plain thing with a twist, the default), and hard (an odd idea). The game's own fake titles MUST come from the same level. No prompt or fake title starts with "a" or "an".
+- **FR-015**: Prompts MUST come in three levels: easy (a plain thing), medium (one clear, silly picture, the default), and hard (an odd idea). The game's own fake titles MUST come from the same level. Within a level, each prompt MUST be its own idea, with no repeated pattern. No prompt or fake title starts with "a" or "an".
 
 ### Key Entities
 
