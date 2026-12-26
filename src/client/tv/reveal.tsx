@@ -51,7 +51,7 @@ export function Reveal({ view, clockOffset }: { view: View; clockOffset: number 
 }
 
 function verdict(option: RevealOption, view: View) {
-  if (option.truth) return option.voters.length ? "The real title" : "The real title. Nobody got it!";
+  if (option.truth) return option.voters.length ? "The real title: +1,000 each" : "The real title. Nobody got it!";
   const authors = option.authors.flatMap((id) => byId(view.players, id)?.name ?? []);
   if (authors.length > 3) return `${authors.length} players made this up`;
   return authors.length ? `${nameList(authors)} made this up` : "The game made this up";

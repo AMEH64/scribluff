@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MAX_DRAWING_CHARS } from "../../game/constants.ts";
-import type { PlayerView, Stroke, View } from "../../game/types.ts";
+import { ERASER, MAX_DRAWING_CHARS, PALETTE } from "../../game/constants.ts";
+import type { Stroke, View } from "../../game/types.ts";
 import type { RoomConnection } from "../net.ts";
-import { penColours, SketchPad } from "../sketch.tsx";
+import { type Pen, SketchPad } from "../sketch.tsx";
 
 const SAVE_AFTER_MS = 400;
 
-export function Draw({ room, view, me }: { room: RoomConnection; view: View; me: PlayerView }) {
+export function Draw({ room, view }: { room: RoomConnection; view: View }) {
   const { send, online } = room;
   const turnId = view.you!.turnId!;
   // After a reload the server sends back what was drawn so far.
   const [strokes, setStrokes] = useState<Stroke[]>(() =>
     room.drawing?.turnId === turnId ? room.drawing.strokes : [],
   );
-  const [pen, setPen] = useState<{ c: 0 | 1; w: 0 | 1 }>({ c: 0, w: 0 });
+  const [pen, setPen] = useState<Pen>({ c: 0, w: 0 });
   const saved = useRef(strokes);
 
   const save = useCallback(
@@ -41,7 +41,7 @@ export function Draw({ room, view, me }: { room: RoomConnection; view: View; me:
     else setStrokes([...strokes]);
   }
 
-  const colours = penColours(me.slot);
+  const inked = strokes.some((s) => s.c !== ERASER);
   return (
     <div className="draw">
       <div>
@@ -49,22 +49,39 @@ export function Draw({ room, view, me }: { room: RoomConnection; view: View; me:
         <h1 className="draw-prompt">{view.you!.prompt}</h1>
       </div>
       <div className="paper">
-        <SketchPad strokes={strokes} slot={me.slot} pen={pen} onStroke={add} />
+        <SketchPad strokes={strokes} pen={pen} onStroke={add} />
+      </div>
+      <div className="palette" role="group" aria-label="Colour">
+        {PALETTE.map(({ name, value }, c) => (
+          <button
+            key={name}
+            className="swatch"
+            aria-pressed={pen.c === c}
+            aria-label={name}
+            style={{ background: value }}
+            onClick={() => setPen({ ...pen, c })}
+          />
+        ))}
       </div>
       <div className="tools">
-        {([0, 1] as const).flatMap((c) =>
-          ([0, 1] as const).map((w) => (
-            <button
-              key={`${c}${w}`}
-              className="pen"
-              aria-pressed={pen.c === c && pen.w === w}
-              aria-label={`${w ? "Thick" : "Thin"} ${c ? "colour" : "black"} pen`}
-              onClick={() => setPen({ c, w })}
-            >
-              <span style={{ background: colours[c], height: w ? 14 : 5 }} />
-            </button>
-          )),
-        )}
+        {([0, 1] as const).map((w) => (
+          <button
+            key={w}
+            className="tool"
+            aria-pressed={pen.w === w}
+            aria-label={w ? "Thick" : "Thin"}
+            onClick={() => setPen({ ...pen, w })}
+          >
+            <span className="line" style={{ height: w ? 14 : 4 }} />
+          </button>
+        ))}
+        <button
+          className="tool"
+          aria-pressed={pen.c === ERASER}
+          onClick={() => setPen({ ...pen, c: pen.c === ERASER ? 0 : ERASER })}
+        >
+          Eraser
+        </button>
         <button className="tool" disabled={!strokes.length} onClick={() => setStrokes(strokes.slice(0, -1))}>
           Undo
         </button>
@@ -72,7 +89,7 @@ export function Draw({ room, view, me }: { room: RoomConnection; view: View; me:
           Clear
         </button>
       </div>
-      <button className="button" disabled={!online || !strokes.length} onClick={() => save(true)}>
+      <button className="button" disabled={!online || !inked} onClick={() => save(true)}>
         Done
       </button>
     </div>

@@ -162,7 +162,11 @@ export function submitTitle(g: GameState, playerId: string, turnId: string, raw:
     throw new RuleError("bad-title", `Write a title of 1 to ${MAX_TITLE} characters.`);
   }
   if (titleKey(text) === titleKey(turn.prompt)) {
-    throw new RuleError("too-close", "That's too close to the real title. Try something else.");
+    if (turn.spotted.includes(playerId)) {
+      throw new RuleError("bad-title", "That's the real title again. Make up a fake one.");
+    }
+    turn.spotted.push(playerId);
+    return;
   }
   turn.decoys[playerId] = text;
 }
@@ -209,6 +213,8 @@ function advance(g: GameState, now: number, random: Random) {
     case "titling": {
       const turn = g.turns[g.turnIndex]!;
       turn.options = buildOptions(turn, g.level, random);
+      const truth = turn.options.find((o) => o.truth)!;
+      for (const id of turn.spotted) turn.votes[id] = truth.id;
       enter(g, "voting", now, VOTING_MS);
       return;
     }
@@ -252,6 +258,7 @@ function startRound(g: GameState, now: number, random: Random) {
     submitted: false,
     inked: false,
     decoys: {},
+    spotted: [],
     options: [],
     votes: {},
     deltas: {},
@@ -405,6 +412,7 @@ export function viewFor(g: GameState, now: number, playerId?: string): View {
       if (own) Object.assign(view.you, { prompt: own.prompt, turnId: own.id });
     } else if (turn) {
       if (turn.artistId === playerId) view.you.prompt = turn.prompt;
+      if (turn.spotted.includes(playerId)) view.you.spotted = turn.prompt;
       if (turn.decoys[playerId]) view.you.title = turn.decoys[playerId];
       if (turn.votes[playerId]) view.you.vote = turn.votes[playerId];
       const own = turn.options.find((o) => o.authors.includes(playerId));
@@ -416,24 +424,33 @@ export function viewFor(g: GameState, now: number, playerId?: string): View {
 
 // Text
 
-/** Gives every title the same style, so capitals and full stops don't give one away. */
+/**
+ * Gives every title the same style, so capitals, full stops, or a leading "a" don't give
+ * one away. Prompts never start with "a" or "an".
+ */
 export function tidyTitle(raw: string): string {
   return raw
     .normalize("NFC")
     .replace(/\s+/g, " ")
     .trim()
     .replace(/[.!,;:]+$/, "")
-    .toLowerCase();
+    .toLowerCase()
+    .replace(/^an? (?=.)/, "");
 }
 
-/** Two titles with the same key count as the same title. */
+/**
+ * Two titles with the same key count as the same title. Spacing and a plural "s" don't
+ * matter, so "hotdogs" matches "a hot dog".
+ */
 export function titleKey(text: string): string {
   return text
     .toLowerCase()
     .replace(/[\u2018\u2019']/g, "")
     .replace(/[^\p{L}\p{N}\p{Extended_Pictographic}]+/gu, " ")
     .trim()
-    .replace(/^(a|an|the) /, "");
+    .replace(/^(a|an|the) /, "")
+    .replaceAll(" ", "")
+    .replace(/(?<=...)s$/, "");
 }
 
 function shuffle<T>(items: readonly T[], random: Random): T[] {

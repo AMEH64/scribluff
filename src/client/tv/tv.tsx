@@ -135,7 +135,7 @@ function Table({ room, view, children }: { room: RoomConnection; view: View; chi
   return (
     <div className="table">
       <figure className="paper tv-paper">
-        <Sketch strokes={strokes} slot={artist?.slot ?? 0} />
+        <Sketch strokes={strokes} />
         <figcaption>{artist && <PlayerTag player={artist} note="drew this" />}</figcaption>
       </figure>
       <div className="table-side">{children}</div>

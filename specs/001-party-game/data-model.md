@@ -35,14 +35,15 @@ drawings in a separate table because they are much larger and change on their ow
 | `submitted` | The artist pressed Done |
 | `inked` | The stored drawing has at least one stroke |
 | `decoys` | Player to title; 1 to 45 characters; never equal to the prompt |
+| `spotted` | Players who typed the real title; each gets a vote for it |
 | `options` | Fixed when voting starts; at least four |
 | `votes` | Player to option; never their own option, never the artist |
 
-Titles are compared ignoring case, punctuation, extra spaces, and a leading "a", "an", or "the".
+Titles are compared ignoring case, punctuation, spaces, a plural "s", and a leading "a", "an", or "the".
 
 ## Drawing
 
-A list of strokes. Each stroke has a colour (0 or 1), a width (0 or 1), and a flat list
+A list of strokes. Each stroke has a colour (0 to 8, or 9 for the eraser), a width (0 or 1), and a flat list
 of x, y whole numbers from 0 to 1000. At most 120,000 characters when serialized.
 
 ## Phases

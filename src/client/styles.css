@@ -396,7 +396,7 @@ input {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -409,44 +409,61 @@ input {
   line-height: 1.4;
 }
 .draw .paper {
-  width: min(100%, 100dvh - 312px);
+  width: min(100%, 100dvh - 322px);
   min-width: 200px;
   margin: 0 auto;
   overflow: hidden;
 }
-.tools {
+.palette {
   display: grid;
-  grid-template-columns: repeat(4, 1fr) auto auto;
-  gap: 6px;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 5px;
 }
-.pen,
-.tool {
-  min-height: 48px;
+.swatch {
+  height: 40px;
+  border: 3px solid var(--felt);
   border-radius: 8px;
   cursor: pointer;
 }
-.pen {
+.swatch[aria-pressed="true"] {
+  outline: 3px solid var(--chalk);
+}
+.tools {
   display: grid;
-  place-items: center;
-  background: var(--paper);
-  border: 4px solid var(--paper);
-}
-.pen[aria-pressed="true"] {
-  border-color: var(--sun);
-  box-shadow: 0 0 0 2px var(--ink);
-}
-.pen span {
-  width: 60%;
-  border-radius: 9px;
+  grid-template-columns: 1fr 1fr auto auto auto;
+  gap: 6px;
 }
 .tool {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
   padding: 0 10px;
-  background: transparent;
   border: 2px solid var(--felt-line);
+  border-radius: 8px;
+  background: transparent;
   font-weight: 700;
+  cursor: pointer;
+}
+.tool[aria-pressed="true"] {
+  background: var(--chalk);
+  border-color: var(--chalk);
+  color: var(--felt-deep);
 }
 .tool:disabled {
   opacity: 0.5;
+}
+.line {
+  width: 70%;
+  max-width: 40px;
+  border-radius: 9px;
+  background: currentColor;
+}
+.spotted {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--sun);
+  color: var(--ink);
+  font-weight: 700;
 }
 
 /* Shared screen. One unit is 1% of the largest 16:9 box that fits, so it scales to any TV. */
